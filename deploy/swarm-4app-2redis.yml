@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  app:
+    image: counter-app:local
+    environment:
+      REDIS_HOST: redis-master
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+    ports:
+      - "80:8000"
+    deploy:
+      replicas: 4
+      restart_policy:
+        condition: any
+
+  redis-master:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "yes"]
+    volumes:
+      - redis_master_data:/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  redis-replica:
+    image: redis:7-alpine
+    command: ["redis-server", "--replicaof", "redis-master", "6379", "--save", "60", "1", "--appendonly", "yes"]
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+volumes:
+  redis_master_data:
+
